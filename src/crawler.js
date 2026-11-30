@@ -5,8 +5,11 @@ import { RSS_FEEDS } from '../rss-feeds.js';
 const names = { bachelor: '학사', scholarship: '장학', student: '학생', job: '취업',
   extracurricular: '비교과', other: '기타', dormGlobal: '글캠 기숙사', dormMedical: '메캠 기숙사' };
 export const topicName = board => `gachon_${board}`;
+// user_devices.fcm_token holds either a legacy registration token or a Firebase
+// Installation ID (FID); FCM accepts both for topic management.
 const invalidToken = error => ['messaging/invalid-registration-token',
-  'messaging/registration-token-not-registered'].includes(error?.code);
+  'messaging/registration-token-not-registered',
+  'messaging/installation-id-not-registered'].includes(error?.code);
 const check = result => { if (result.error) throw result.error; return result.data; };
 
 export function parsePubDate(value) {
