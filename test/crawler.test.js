@@ -310,3 +310,20 @@ test('expired token is pruned from every topic without blocking peers', async ()
   assert.deepEqual(db.tables.user_devices.map(row => row.fcm_token), ['live']);
   assert.ok(db.tables.fcm_topic_memberships.every(row => row.fcm_token === 'live' && !row.pending));
 });
+
+test('tokens and FIDs share topics, and a dead FID is pruned like a dead token', async () => {
+  const ids = ['legacy-token:APA91b', 'fGw0qy4TGgk5ZbVc1dvkA2', 'cDeadFidXXXXXXXXXXXXXX'];
+  const db = database({user_devices: ids.map((fcm_token, id) => ({id, fcm_token, user_id: 'u'})),
+    subscriptions: [{user_id: 'u', boards: ['job']}]});
+  const subscribed = [];
+  const failed = await syncTopics(db, {subscribeToTopic: async (batch, topic) => {
+    subscribed.push(...batch.map(id => [id, topic]));
+    const dead = batch.indexOf(ids[2]);
+    return {errors: dead < 0 ? [] : [{index: dead, error: {code: 'messaging/installation-id-not-registered'}}]};
+  }});
+  assert.equal(failed.size, 0);
+  assert.deepEqual(subscribed, ids.map(id => [id, 'gachon_job']));
+  assert.deepEqual(db.tables.user_devices.map(row => row.fcm_token), ids.slice(0, 2));
+  assert.deepEqual(db.tables.fcm_topic_memberships.map(row => [row.fcm_token, row.pending]),
+    ids.slice(0, 2).map(id => [id, false]));
+});
