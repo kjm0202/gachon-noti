@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TS_EXIT_NODE: galaxy-s10e
+      TS_EXIT_NODE: '100.121.131.72' # Galaxy S10e
       TS_PROXY: http://127.0.0.1:1055
 
     steps:
